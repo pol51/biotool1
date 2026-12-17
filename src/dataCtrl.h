@@ -4,6 +4,7 @@
 
 #include <functional>
 
+#include "autoAnalysis.h"
 #include "cell.h"
 
 class DataCtrl : public QAbstractItemModel
@@ -103,6 +104,8 @@ class DataCtrl : public QAbstractItemModel
     void setImageRealWidth(const qreal &width) { _imageRealWidth = width; }
     const qreal &imageRealHeigth() const { return _imageRealHeigth; }
     const qreal &imageRealWidth() const { return _imageRealWidth; }
+
+    int addDetectedCells(const QList<DetectedCell> &detected, bool replaceExisting);
 
     void setCurrentMode(const EMode mode) { cntMode = mode; }
     EMode currentMode() const { return cntMode; }

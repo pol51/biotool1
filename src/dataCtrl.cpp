@@ -339,6 +339,40 @@ void DataCtrl::setMaximalCSD(const int &maxCSD)
   refresh();
 }
 
+int DataCtrl::addDetectedCells(const QList<DetectedCell> &detected, bool replaceExisting)
+{
+  beginResetModel();
+  if (replaceExisting)
+  {
+    cell.clear();
+    cells.clear();
+  }
+  int added = 0;
+  foreach (const DetectedCell &item, detected)
+  {
+    XPolygon outside;
+    XPolygon inside;
+    foreach (const QPointF &point, item.outside)
+      outside.append(point);
+    foreach (const QPointF &point, item.inside)
+      inside.append(point);
+    outside.computeData();
+    inside.computeData();
+    CellItem cellItem;
+    cellItem.addOneForm(outside);
+    if (cellItem.addOneForm(inside))
+    {
+      cells.push_back(Cell(cellItem));
+      ++added;
+    }
+  }
+  refresh();
+  endResetModel();
+  if (added || replaceExisting)
+    saved = false;
+  return added;
+}
+
 void DataCtrl::setSelection(const QModelIndex &selected)
 {
   static_cast<Cell*>(selected.internalPointer())->setSelected();
