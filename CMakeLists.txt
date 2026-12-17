@@ -62,6 +62,15 @@ CPMAddPackage(
     "WITH_OPENGL OFF"
 )
 
+add_library(opencv_headers INTERFACE)
+target_include_directories(opencv_headers INTERFACE
+  ${opencv_SOURCE_DIR}/include
+  ${opencv_SOURCE_DIR}/modules/core/include
+  ${opencv_SOURCE_DIR}/modules/imgproc/include
+  ${CMAKE_BINARY_DIR}
+)
+target_link_libraries(opencv_headers INTERFACE opencv_core opencv_imgproc)
+
 add_library(earcut INTERFACE)
 target_include_directories(earcut INTERFACE ${earcut_SOURCE_DIR}/include)
 
@@ -89,12 +98,7 @@ endif()
 
 qt_add_executable(${PROJECT_NAME} MACOSX_BUNDLE WIN32 ${SRCS} ${IMAGES} ${IMAGES_QRC})
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets Qt6::OpenGL Qt6::OpenGLWidgets Qt6::Xml OpenGL::GL earcut opencv_core opencv_imgproc)
-target_include_directories(${PROJECT_NAME} PRIVATE
-  ${opencv_SOURCE_DIR}/include
-  ${opencv_SOURCE_DIR}/modules/core/include
-  ${opencv_SOURCE_DIR}/modules/imgproc/include
-  ${opencv_BINARY_DIR}
-)
+target_link_libraries(${PROJECT_NAME} PRIVATE opencv_headers)
 if(WIN32)
   set_target_properties(${PROJECT_NAME} PROPERTIES WIN32_EXECUTABLE TRUE)
 endif()
