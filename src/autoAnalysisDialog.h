@@ -27,9 +27,9 @@ private:
   QSpinBox *patchThreshold;
   QSpinBox *minPatchArea;
   QSpinBox *patchCloseRadius;
-  QSpinBox *borderBlock;
-  QSpinBox *borderOffset;
-  QSpinBox *borderCloseRadius;
+  QSpinBox *ridgeBlur;
+  QSpinBox *seedThreshold;
+  QSpinBox *seedSpacing;
   QSpinBox *minCellArea;
   QSpinBox *maxCellArea;
 };

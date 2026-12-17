@@ -146,6 +146,7 @@ void ImageView::doChangeImage(const QImage &image)
   if (_image) delete _image;
   ratioWidthPerHeght = (image.width() / (qreal)image.height());
 
+  _currentImage = image;
   _image = new QOpenGLTexture(image);
 }
 
@@ -153,6 +154,7 @@ void ImageView::doCloseImage()
 {
   if (_image) delete _image;
   _image = nullptr;
+  _currentImage = QImage();
   ratioWidthPerHeght = 1.;
 }
 

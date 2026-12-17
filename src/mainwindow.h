@@ -36,6 +36,7 @@ class MainWindow : public QMainWindow
     void doExport();
     void doAdvancedExport();
     void doSettings();
+    void doAutoAnalysis();
     void doAbout();
     void displayCellMenu(const QPoint& pos);
 

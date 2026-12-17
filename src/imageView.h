@@ -28,6 +28,7 @@ class ImageView : public QOpenGLWidget
     const qreal &imageRealHeight() const { return dataCtrl->imageRealHeigth(); }
 
   public slots:
+    const QImage &currentImage() const { return _currentImage; }
     void doChangeImage(const QImage &image);
     void doCloseImage();
 
@@ -57,6 +58,7 @@ class ImageView : public QOpenGLWidget
     DataCtrl *dataCtrl;
     GLuint imageTexId = 0;
     QOpenGLTexture *_image = nullptr;
+    QImage _currentImage;
     GLfloat xDecal = 0.f, yDecal = 0.f;
     GLfloat ratioWidthPerHeght = 1.f;
     QTimer refreshTimer;

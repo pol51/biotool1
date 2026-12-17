@@ -4,12 +4,16 @@
 #include "dataCtrl.h"
 #include "settingsView.h"
 #include "csvExportOptions.h"
+#include "autoAnalysis.h"
+#include "autoAnalysisDialog.h"
 
 #include <QtWidgets/QFileDialog>
 #include <QtWidgets/QMessageBox>
+#include <QtWidgets/QPushButton>
 #include <QtWidgets/QLabel>
 #include <QtWidgets/QLineEdit>
 #include <QtGui/QDoubleValidator>
+#include <QtGui/QGuiApplication>
 
 MainWindow::MainWindow(QWidget *parent) :
   QMainWindow(parent),
@@ -22,6 +26,8 @@ MainWindow::MainWindow(QWidget *parent) :
   connect(ui->actExit,                &QAction::triggered, this,          &MainWindow::close);
   connect(ui->actLoadImage,           &QAction::triggered, this,          &MainWindow::doLoadImage);
   connect(ui->actCloseImage,          &QAction::triggered, ui->imageView, &ImageView::doCloseImage);
+  connect(ui->actCloseImage,          &QAction::triggered, this,          [this]() { ui->actAutoAnalysis->setEnabled(false); });
+  connect(ui->actAutoAnalysis,        &QAction::triggered, this,          &MainWindow::doAutoAnalysis);
   connect(ui->actModeEdit,            &QAction::triggered, this,          &MainWindow::doChangeMode);
   connect(ui->actModeView,            &QAction::triggered, this,          &MainWindow::doChangeMode);
   connect(ui->actModeDefineCentroid,  &QAction::triggered, this,          &MainWindow::doChangeMode);
@@ -163,6 +169,7 @@ void MainWindow::doLoadImage()
   imageName = QFileInfo(filename).baseName();
 
   emit onLoadWorkImage(Image);
+  ui->actAutoAnalysis->setEnabled(true);
   ui->imageView->grabKeyboard();
 
   imageWidth->setText(QLocale().toString(1.f));
@@ -352,4 +359,67 @@ void MainWindow::setImageHeight()
   ui->imageView->setImageRealHeight(Locale.toDouble(imageHeight->text()));
   imageWidth->setText(Locale.toString(ui->imageView->imageRealWidth()));
   imageWidth->blockSignals(false);
+}
+
+void MainWindow::doAutoAnalysis()
+{
+  const QImage &image = ui->imageView->currentImage();
+  if (image.isNull())
+  {
+    QMessageBox::information(this, tr("Automatic analysis"), tr("Load an image first."));
+    return;
+  }
+
+  if (image.allGray())
+  {
+    QMessageBox::warning(this, tr("Automatic analysis"),
+                         tr("This image has no color. The automatic analysis needs an RGB image: "
+                            "red must show the patches and green must show the cell borders."));
+    return;
+  }
+
+  ui->imageView->releaseKeyboard();
+  AutoAnalysisDialog dialog(this);
+  if (dialog.exec() != QDialog::Accepted)
+  {
+    ui->imageView->grabKeyboard();
+    return;
+  }
+
+  QGuiApplication::setOverrideCursor(Qt::WaitCursor);
+  const AutoResult result = AutoAnalysis::run(image, dialog.params());
+  QGuiApplication::restoreOverrideCursor();
+
+  // Ask about the old cells only when the run found something, so a failed run never costs the user data.
+  bool replace = false;
+  if (!result.cells.isEmpty() && ui->imageView->data().rowCount(QModelIndex()) > 0)
+  {
+    QMessageBox question(QMessageBox::Question, tr("Automatic analysis"),
+                         tr("%1 cells found. The data already contains cells.").arg(result.cells.size()),
+                         QMessageBox::NoButton, this);
+    QPushButton *replaceButton = question.addButton(tr("Replace the old cells"), QMessageBox::DestructiveRole);
+    QPushButton *addButton = question.addButton(tr("Add the new cells"), QMessageBox::AcceptRole);
+    question.addButton(QMessageBox::Cancel);
+    question.exec();
+    if (question.clickedButton() == replaceButton)
+      replace = true;
+    else if (question.clickedButton() != addButton)
+    {
+      ui->imageView->grabKeyboard();
+      return;
+    }
+  }
+  const int added = ui->imageView->data().addDetectedCells(result.cells, replace);
+
+  QMessageBox::information(this, tr("Automatic analysis"),
+                           tr("%1 cells found.\n"
+                              "%2 dropped because they touch the edge of the image.\n"
+                              "%3 dropped because of their size.\n"
+                              "%4 patches dropped because a cell had more than one patch.")
+                             .arg(added)
+                             .arg(result.droppedEdge)
+                             .arg(result.droppedArea)
+                             .arg(result.droppedAmbiguous));
+  ui->imageView->grabKeyboard();
+  ui->imageView->update();
 }

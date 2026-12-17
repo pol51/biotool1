@@ -55,6 +55,8 @@
     <addaction name="actModeEdit"/>
     <addaction name="actModeDefineCentroid"/>
     <addaction name="separator"/>
+    <addaction name="actAutoAnalysis"/>
+    <addaction name="separator"/>
     <addaction name="actSettings"/>
    </widget>
    <widget class="QMenu" name="menu_Aide">
@@ -91,6 +93,8 @@
    <addaction name="actModeView"/>
    <addaction name="actModeEdit"/>
    <addaction name="actModeDefineCentroid"/>
+   <addaction name="separator"/>
+   <addaction name="actAutoAnalysis"/>
    <addaction name="separator"/>
    <addaction name="actSettings"/>
   </widget>
@@ -287,6 +291,24 @@
    </property>
    <property name="text">
     <string>Define &amp;Centroïd mode</string>
+   </property>
+  </action>
+  <action name="actAutoAnalysis">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="icon">
+    <iconset resource="../res/icons.qrc">
+     <normaloff>:/icons/auto</normaloff>:/icons/auto</iconset>
+   </property>
+   <property name="text">
+    <string>&amp;Automatic analysis...</string>
+   </property>
+   <property name="toolTip">
+    <string>Find the cells of the whole image automatically</string>
+   </property>
+   <property name="iconVisibleInMenu">
+    <bool>true</bool>
    </property>
   </action>
   <action name="actAbout">
