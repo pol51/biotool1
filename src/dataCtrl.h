@@ -60,6 +60,12 @@ class DataCtrl : public QAbstractItemModel
 
     void addPoint(const QPointF &point);
 
+    bool startMovePoint(const QPointF &position, qreal radius);
+    void movePointTo(const QPointF &position);
+    void endMovePoint();
+    bool removePointAt(const QPointF &position, qreal radius);
+    bool isMovingPoint() const { return _moving.isValid(); }
+
     void draw() const;
 
     bool isSaved() const { return saved; }
@@ -125,6 +131,7 @@ class DataCtrl : public QAbstractItemModel
     bool saved = true;
     EMode cntMode = eModeView;
     XPolygon points;
+    CellItem::PointRef _moving;
     CellItem cell;
     QList<Cell> cells;
     QList<XPolygon> centroidsRef;

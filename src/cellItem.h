@@ -49,6 +49,17 @@ class CellItem
     bool isFull() const;
     bool clearOneForm(); // return true when empty (all forms removeds)
     bool addOneForm(const XPolygon &form); // return true if full (all form sets)
+    struct PointRef
+    {
+      int form = -1; // 0 = patch, 1 = cell
+      int index = -1;
+      bool isValid() const { return form >= 0 && index >= 0; }
+    };
+    PointRef pickPoint(const QPointF &position, qreal radius) const;
+    void movePoint(const PointRef &ref, const QPointF &position);
+    bool removePoint(const PointRef &ref); // false when the form would have less than 3 points
+    void recompute();
+    void drawHandles() const;
     void computeAreaRatio();
     void computeVector();
     void draw(const qreal &averageAngle = 400., const qreal &averageCenroidRadius = 0.) const;

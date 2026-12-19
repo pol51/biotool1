@@ -38,6 +38,7 @@ class XPolygon : public QPolygonF
 
     virtual void draw() const;
     virtual void drawBackground() const;
+    void drawHandles() const;
 
     virtual void save(QDomDocument &doc, QDomElement &parentNode, const int level) const;
     virtual void load(QDomElement &node);

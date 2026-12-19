@@ -12,6 +12,7 @@ ImageView::ImageView(QWidget *parent) :
   QOpenGLWidget(parent),
   dataCtrl(new DataCtrl(this))
 {
+  setMouseTracking(true);
   grabGesture(Qt::PinchGesture);
   connect(&refreshTimer, SIGNAL(timeout()), this, SLOT(update()));
   refreshTimer.start(20);
@@ -59,8 +60,30 @@ void ImageView::pinchTriggered(QPinchGesture *gesture)
   }
 }
 
+QPointF ImageView::toScene(const QPoint &pixel) const
+{
+  const float factor = qMin(width(), height());
+  float x(zoom);
+  float y(x);
+  if (width() > height())
+    x *= ((float)width() / (float)height());
+  else
+    y *= ((float)height() / (float)width());
+  return QPointF((pixel.x() / factor * (zoom*2.f) - xDecal) - x,
+                 (pixel.y() / factor * (zoom*2.f) - yDecal) - y);
+}
+
+qreal ImageView::pickRadius() const
+{
+  return 8. * zoom * 2. / qMin(width(), height());
+}
+
 void ImageView::mousePressEvent(QMouseEvent *event)
 {
+  if (event->button() == Qt::RightButton)
+    dataCtrl->removePointAt(toScene(event->pos()), pickRadius());
+
+
   if (event->button() == Qt::LeftButton)
   {
     const DataCtrl::EMode CurrentMode = dataCtrl->currentMode();
@@ -69,17 +92,9 @@ void ImageView::mousePressEvent(QMouseEvent *event)
 
     if ((1<<CurrentMode) & ((1<<DataCtrl::eModeEdit) | (1<<DataCtrl::eModeDefineCentroid)))
     {
-      const float factor = qMin(width(), height());
-      float x(zoom);
-      float y(x);
-      if (width() > height())
-        x *= ((float)width() / (float)height());
-      else
-        y *= ((float)height() / (float)width());
-      QPointF Point((event->x() / factor * (zoom*2.f) - xDecal) - x,
-                    (event->y() / factor * (zoom*2.f) - yDecal) - y);
-
-      dataCtrl->addPoint(Point);
+      const QPointF Point = toScene(event->pos());
+      if (!dataCtrl->startMovePoint(Point, pickRadius()))
+        dataCtrl->addPoint(Point);
     }
   }
 
@@ -91,7 +106,10 @@ void ImageView::mousePressEvent(QMouseEvent *event)
 void ImageView::mouseReleaseEvent(QMouseEvent *event)
 {
   if (event->button() == Qt::LeftButton)
+  {
     onMoveDecal = false;
+    dataCtrl->endMovePoint();
+  }
 
   QOpenGLWidget::mousePressEvent(event);
 }
@@ -105,6 +123,12 @@ void ImageView::mouseMoveEvent(QMouseEvent *event)
     yDecal += (event->y() - lastMousePos.y()) / factor * (zoom*2.f);
   }
   lastMousePos = event->pos();
+
+  if (dataCtrl->isMovingPoint())
+  {
+    dataCtrl->movePointTo(toScene(event->pos()));
+    return;
+  }
 
   if (!onMoveDecal && !(event->buttons() & Qt::LeftButton))
     QOpenGLWidget::mouseMoveEvent(event);
@@ -130,6 +154,9 @@ void ImageView::keyPressEvent(QKeyEvent *event)
         dataCtrl->removeLastForm();
       else
         dataCtrl->removeLastPoint();
+      break;
+    case Qt::Key_Delete:
+      dataCtrl->removePointAt(toScene(lastMousePos), pickRadius());
       break;
     case Qt::Key_Space:
       dataCtrl->finalizeForm();

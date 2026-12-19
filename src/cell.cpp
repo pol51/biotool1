@@ -33,6 +33,9 @@ void Cell::draw(const qreal &averageAngle, const qreal &averageCenroidRadius) co
 
   CellItem::draw(averageAngle, averageCenroidRadius);
 
+  if (_edited == this)
+    drawHandles();
+
   if (_edited == this || _vcilsCircularStandardDeviation < DataCtrl::maxCSD())
     foreach (const VCil &VCilItem, _vcils)
       VCilItem.draw(_vcilsBeatingAngle);

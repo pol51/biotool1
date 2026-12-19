@@ -17,7 +17,7 @@ class ImageView : public QOpenGLWidget
     ImageView(QWidget *parent = nullptr);
     ~ImageView() override;
 
-    void changeMode(DataCtrl::EMode mode) { dataCtrl->setCurrentMode(mode); onMoveDecal = false; }
+    void changeMode(DataCtrl::EMode mode) { dataCtrl->endMovePoint(); dataCtrl->setCurrentMode(mode); onMoveDecal = false; }
     void setImageRealWidth(const qreal &width);
     void setImageRealHeight(const qreal &height);
 
@@ -44,6 +44,8 @@ class ImageView : public QOpenGLWidget
     void keyPressEvent(QKeyEvent *event) override;
 
   private:
+    QPointF toScene(const QPoint &pixel) const;
+    qreal pickRadius() const;
     bool gestureEvent(QGestureEvent *event);
     void pinchTriggered(QPinchGesture *gesture);
 

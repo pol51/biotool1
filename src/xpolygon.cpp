@@ -62,8 +62,13 @@ void XPolygon::computeData()
 
         area *= .5f; // real area
 
-        centroid.setX(centroid.x() / (6 * area));
-        centroid.setY(centroid.y() / (6 * area));
+        if (area != 0.f)
+        {
+          centroid.setX(centroid.x() / (6 * area));
+          centroid.setY(centroid.y() / (6 * area));
+        }
+        else
+          centroid = at(0);
 
         area = qAbs(area);
         radius = sqrt(area / M_PI);
@@ -124,6 +129,16 @@ void XPolygon::draw() const
 }
 
 
+
+void XPolygon::drawHandles() const
+{
+  glPointSize(9.);
+  glBegin(GL_POINTS);
+    for (const QPointF &point : *this)
+      glVertex3f(point.x(), point.y(), 0.f);
+  glEnd();
+  glPointSize(5.);
+}
 
 void XPolygon::drawBackground() const
 {

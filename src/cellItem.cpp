@@ -50,6 +50,64 @@ bool CellItem::addOneForm(const XPolygon &form)
   return true;
 }
 
+CellItem::PointRef CellItem::pickPoint(const QPointF &position, qreal radius) const
+{
+  PointRef best;
+  qreal bestDistance = radius;
+  const XPolygon *forms[2] = {&_insideForm, &_outsideForm};
+  for (int form = 0; form < 2; ++form)
+    for (int i = 0; i < forms[form]->count(); ++i)
+    {
+      const qreal distance = QLineF(position, forms[form]->at(i)).length();
+      if (distance <= bestDistance)
+      {
+        bestDistance = distance;
+        best.form = form;
+        best.index = i;
+      }
+    }
+  return best;
+}
+
+void CellItem::movePoint(const PointRef &ref, const QPointF &position)
+{
+  XPolygon &form = ref.form == 0 ? _insideForm : _outsideForm;
+  if (!ref.isValid() || ref.index >= form.count())
+    return;
+  form[ref.index] = position;
+  recompute();
+}
+
+bool CellItem::removePoint(const PointRef &ref)
+{
+  XPolygon &form = ref.form == 0 ? _insideForm : _outsideForm;
+  if (!ref.isValid() || ref.index >= form.count() || form.count() <= 3)
+    return false;
+  form.remove(ref.index);
+  recompute();
+  return true;
+}
+
+void CellItem::recompute()
+{
+  if (!isFull())
+    return;
+  _insideForm.computeData();
+  _outsideForm.computeData();
+  computeVector();
+  computeAreaRatio();
+}
+
+void CellItem::drawHandles() const
+{
+  const QColor &InColor(inColor());
+  const QColor &OutColor(outColor());
+  glColor3f(OutColor.redF(), OutColor.greenF(), OutColor.blueF());
+  _outsideForm.drawHandles();
+  glColor3f(InColor.redF(), InColor.greenF(), InColor.blueF());
+  _insideForm.drawHandles();
+}
+
 void CellItem::computeAreaRatio()
 {
   if (_outsideForm.count() <= 1 ) return;

@@ -114,6 +114,44 @@ void DataCtrl::addPoint(const QPointF &point)
   saved = false;
 }
 
+bool DataCtrl::startMovePoint(const QPointF &position, qreal radius)
+{
+  Cell *edited = Cell::edited();
+  if (cntMode != eModeEdit || !edited)
+    return false;
+  _moving = edited->pickPoint(position, radius);
+  return _moving.isValid();
+}
+
+void DataCtrl::movePointTo(const QPointF &position)
+{
+  Cell *edited = Cell::edited();
+  if (!edited || !_moving.isValid())
+    return;
+  edited->movePoint(_moving, position);
+  saved = false;
+}
+
+void DataCtrl::endMovePoint()
+{
+  if (!_moving.isValid())
+    return;
+  _moving = CellItem::PointRef();
+  refresh();
+}
+
+bool DataCtrl::removePointAt(const QPointF &position, qreal radius)
+{
+  Cell *edited = Cell::edited();
+  if (cntMode != eModeEdit || !edited || _moving.isValid())
+    return false;
+  if (!edited->removePoint(edited->pickPoint(position, radius)))
+    return false;
+  saved = false;
+  refresh();
+  return true;
+}
+
 void DataCtrl::draw() const
 {
   glLineWidth(3.);
