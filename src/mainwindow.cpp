@@ -11,6 +11,9 @@
 #include <QtWidgets/QMessageBox>
 #include <QtWidgets/QPushButton>
 #include <QtWidgets/QLabel>
+#include <QtWidgets/QProgressDialog>
+#include <QtCore/QEventLoop>
+#include <QtCore/QThread>
 #include <QtWidgets/QLineEdit>
 #include <QtGui/QDoubleValidator>
 #include <QtGui/QGuiApplication>
@@ -386,9 +389,23 @@ void MainWindow::doAutoAnalysis()
     return;
   }
 
-  QGuiApplication::setOverrideCursor(Qt::WaitCursor);
-  const AutoResult result = AutoAnalysis::run(image, dialog.params());
-  QGuiApplication::restoreOverrideCursor();
+  AutoResult result;
+  {
+    const QImage source = image;
+    const AutoParams params = dialog.params();
+    QProgressDialog progress(tr("Analysing the image..."), QString(), 0, 0, this);
+    progress.setWindowTitle(tr("Automatic analysis"));
+    progress.setWindowModality(Qt::WindowModal);
+    progress.setMinimumDuration(0);
+    QThread *worker = QThread::create([&result, &source, &params] { result = AutoAnalysis::run(source, params); });
+    QEventLoop loop;
+    connect(worker, &QThread::finished, &loop, &QEventLoop::quit);
+    worker->start();
+    progress.show();
+    loop.exec();
+    worker->wait();
+    delete worker;
+  }
 
   // Ask about the old cells only when the run found something, so a failed run never costs the user data.
   bool replace = false;
