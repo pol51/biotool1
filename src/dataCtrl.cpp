@@ -120,6 +120,8 @@ bool DataCtrl::startMovePoint(const QPointF &position, qreal radius)
   if (cntMode != eModeEdit || !edited)
     return false;
   _moving = edited->pickPoint(position, radius);
+  if (_moving.isValid())
+    edited->setCurrentPoint(_moving);
   return _moving.isValid();
 }
 
@@ -138,6 +140,21 @@ void DataCtrl::endMovePoint()
     return;
   _moving = CellItem::PointRef();
   refresh();
+}
+
+bool DataCtrl::insertPointAfterCurrent(const QPointF &position, bool drag)
+{
+  Cell *edited = Cell::edited();
+  if (cntMode != eModeEdit || !edited || _moving.isValid() || !edited->currentPoint().isValid())
+    return false;
+  const CellItem::PointRef added = edited->insertPointAfter(edited->currentPoint(), position);
+  if (!added.isValid())
+    return false;
+  if (drag)
+    _moving = added;
+  saved = false;
+  refresh();
+  return true;
 }
 
 bool DataCtrl::removePointAt(const QPointF &position, qreal radius)

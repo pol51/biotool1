@@ -84,8 +84,22 @@ bool CellItem::removePoint(const PointRef &ref)
   if (!ref.isValid() || ref.index >= form.count() || form.count() <= 3)
     return false;
   form.remove(ref.index);
+  _current = PointRef();
   recompute();
   return true;
+}
+
+CellItem::PointRef CellItem::insertPointAfter(const PointRef &ref, const QPointF &position)
+{
+  XPolygon &form = ref.form == 0 ? _insideForm : _outsideForm;
+  if (!ref.isValid() || ref.index >= form.count())
+    return PointRef();
+  PointRef added = ref;
+  added.index = ref.index + 1;
+  form.insert(added.index, position);
+  _current = added;
+  recompute();
+  return added;
 }
 
 void CellItem::recompute()
@@ -106,6 +120,17 @@ void CellItem::drawHandles() const
   _outsideForm.drawHandles();
   glColor3f(InColor.redF(), InColor.greenF(), InColor.blueF());
   _insideForm.drawHandles();
+
+  const XPolygon &form = _current.form == 0 ? _insideForm : _outsideForm;
+  if (_current.isValid() && _current.index < form.count())
+  {
+    glColor3f(1.f, 1.f, 1.f);
+    glPointSize(13.);
+    glBegin(GL_POINTS);
+      glVertex3f(form.at(_current.index).x(), form.at(_current.index).y(), 0.f);
+    glEnd();
+    glPointSize(5.);
+  }
 }
 
 void CellItem::computeAreaRatio()

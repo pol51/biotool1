@@ -93,7 +93,10 @@ void ImageView::mousePressEvent(QMouseEvent *event)
     if ((1<<CurrentMode) & ((1<<DataCtrl::eModeEdit) | (1<<DataCtrl::eModeDefineCentroid)))
     {
       const QPointF Point = toScene(event->pos());
-      if (!dataCtrl->startMovePoint(Point, pickRadius()))
+      if (CurrentMode == DataCtrl::eModeEdit && (event->modifiers() & Qt::ControlModifier)
+          && dataCtrl->insertPointAfterCurrent(Point, true))
+        ;
+      else if (!dataCtrl->startMovePoint(Point, pickRadius()))
         dataCtrl->addPoint(Point);
     }
   }
@@ -154,6 +157,9 @@ void ImageView::keyPressEvent(QKeyEvent *event)
         dataCtrl->removeLastForm();
       else
         dataCtrl->removeLastPoint();
+      break;
+    case Qt::Key_Insert:
+      dataCtrl->insertPointAfterCurrent(toScene(lastMousePos), false);
       break;
     case Qt::Key_Delete:
       dataCtrl->removePointAt(toScene(lastMousePos), pickRadius());

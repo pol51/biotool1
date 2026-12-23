@@ -63,6 +63,7 @@ class DataCtrl : public QAbstractItemModel
     bool startMovePoint(const QPointF &position, qreal radius);
     void movePointTo(const QPointF &position);
     void endMovePoint();
+    bool insertPointAfterCurrent(const QPointF &position, bool drag);
     bool removePointAt(const QPointF &position, qreal radius);
     bool isMovingPoint() const { return _moving.isValid(); }
 

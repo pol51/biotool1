@@ -58,6 +58,9 @@ class CellItem
     PointRef pickPoint(const QPointF &position, qreal radius) const;
     void movePoint(const PointRef &ref, const QPointF &position);
     bool removePoint(const PointRef &ref); // false when the form would have less than 3 points
+    PointRef insertPointAfter(const PointRef &ref, const QPointF &position);
+    void setCurrentPoint(const PointRef &ref) { _current = ref; }
+    const PointRef &currentPoint() const { return _current; }
     void recompute();
     void drawHandles() const;
     void computeAreaRatio();
@@ -90,6 +93,7 @@ class CellItem
     static bool _showAverageArrow;
     static bool _showArrow;
 
+    PointRef _current;
     XPolygon _insideForm;
     XPolygon _outsideForm;
 
